@@ -2,6 +2,7 @@
 title: "The Journey of a Web Request"
 date: "2026-12-20"
 series: web-internals
+scene: request
 order: 3
 description: "Two readers open the same URL. Only one request reaches the application. Where did the other page come from?"
 tags: [HTTP, Caching, CDN]
@@ -47,6 +48,7 @@ The database call uses an existing connection or obtains one from a [connection 
 
 Here's the complete trip I'm following. Use the steps to switch between the request, the backend's work and the response. These stages explain our chosen design. Middleware order and component placement can vary between applications.
 
+<web-scene id="interactive" data-scene="request">
 
 ```text
 Browser → Edge → Proxy → App
@@ -57,6 +59,7 @@ Browser → Edge → Proxy → App
 Browser ← Edge ← Proxy ← App
 ```
 
+</web-scene>
 
 ## Building the answer
 
@@ -114,6 +117,7 @@ Nothing about the public URL. The editor saves to a different URL, and our app d
 
 Here's how I'd compare the two journeys.
 
+<web-scene id="cache-timeline" data-scene="cache">
 
 ```text
 10:00   Browser → Edge → Proxy → Application → Database
@@ -123,6 +127,7 @@ Here's how I'd compare the two journeys.
         Browser ← Edge
 ```
 
+</web-scene>
 
 The second reader’s browser sends an ordinary GET with no special cache directives. Assume it reaches the same shared cache and the matching copy is still there. At roughly 120 seconds old, it's fresh. The edge can return `200 OK` with the old HTML. The application sees no request for this document, though it might still receive requests for images or scripts.
 
