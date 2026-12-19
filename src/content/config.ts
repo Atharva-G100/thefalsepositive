@@ -35,6 +35,9 @@ const handbookCollection = defineCollection({
 const blogCollection = defineCollection({
   type: 'content',
   schema: z.object({
+    series: z.string().optional(),
+    scene: z.enum(['architecture','backend','request']).optional(),
+    order: z.number().int().positive().optional(),
     title: z.string(),
     date: z.string(),
     description: z.string().optional(),

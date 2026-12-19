@@ -1,6 +1,7 @@
 # ── Astro build output ──────────────────────────────────────────────
 dist/
 .astro/
+/drafts/
 
 # ── Legacy static files (pre-Astro) — do NOT commit ─────────────────
 /css/

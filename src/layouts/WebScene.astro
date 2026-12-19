@@ -1,0 +1,79 @@
+---
+import Network from './WebNetwork.astro';
+const { scene } = Astro.props;
+const scenes: Record<string, [string,string,string,string][]> = {
+  architecture: [
+    ['Overview','0123456789','0123456789','Pick a feature to see which parts of the blog it uses.'],
+    ['Static page','01','0','For my Astro article, HTML is built before the visit. The host can return the file without running a database-backed app.'],
+    ['Browser code','03','2','JavaScript runs in the browser. It can change the page and request feed data from another service.'],
+    ['Read a post','01245','0134','On a cache miss the proxy forwards the request to the app, which reads the published post.'],
+    ['News','03','2','The browser talks directly to a feed service. The application server is outside this path.'],
+    ['Images','46','5','The app can keep the image key in a post and fetch the file from object storage.'],
+    ['Indexing','4789','678','The app queues published content. A worker picks it up and updates the search index.'],
+    ['Search','49','9','The app can read from the index without waiting for a worker. That copy may lag behind.']
+  ],
+  backend: [
+    ['Runtime','0123456','0123456','These are software responsibilities. The router, middleware, handler and service can share one Node.js process.'],
+    ['Route','0','','GET /posts/web-internals matches /posts/:slug. The router selects a handler.'],
+    ['Context','01','0','Middleware attaches a request ID. An editor route could also require a valid session.'],
+    ['Input','012','01','The handler reads the slug. A well-formed slug can still belong to a draft.'],
+    ['Policy','0123','012','The public service asks for published content only. This is where I define what readers may see.'],
+    ['Lookup','01234','0123','The repository uses a database connection. The query checks both slug and publication status.'],
+    ['Write / call','36','4','Other features can change stored data or call external services. The application decides what must finish before it responds.'],
+    ['Response','2345','2356','A published row becomes HTML or selected JSON fields. An empty public lookup becomes a 404. The handler sends the result.'],
+    ['Failure','245','56','A failed query is different from an empty result. Error handling returns a failure response and records details internally.']
+  ],
+  request: [
+    ['Connect','01','0','The browser resolves the hostname and connects to the edge. This example uses TCP, TLS and HTTP/1.1.'],
+    ['Send GET','0123','012','The edge misses its cache and the proxy forwards GET /posts/web-internals to the app.'],
+    ['Route / check','3','','The app matches the route and validates the slug. Public readers can receive published posts only.'],
+    ['Query','34','3','The app binds the slug to a SQL parameter. PostgreSQL returns the matching published title and body.'],
+    ['Build response','35','4','The app renders HTML and chooses status 200, Content-Type and cache headers.'],
+    ['Return','01235','0124','The response travels back through the proxy and edge. The edge can store this public HTML.'],
+    ['Render','06','5','The browser parses HTML, discovers resources and uses CSS, layout and paint to display the page. More requests may follow.'],
+    ['Early exit','01235','0124','An invalid slug can produce 400 before the query. No public row produces 404. A database failure takes the error path.']
+  ],
+  cache: [
+    ['10:00','01234','0123','Cache miss. The edge stores the published HTML with a freshness lifetime of five minutes.'],
+    ['10:01','34','3','I move the article back to drafts. The database changes, but the edit does not invalidate the cached page.'],
+    ['10:02','015','04','Cache hit. The same edge still has a fresh copy, so it can answer without contacting the app.'],
+    ['10:06','01234','0123','Another request arrives. The edge tries to validate its stale copy. The origin finds no published post and returns 404.']
+  ]
+};
+const steps = scenes[scene];
+const title = {architecture:'Explore the architecture',backend:'Inside the application',request:'From request to page',cache:'One URL, two readers'}[scene];
+---
+<template data-web-figure={scene}>
+  <figure aria-label={title} class={scene}>
+    <header><strong>{title}</strong><span data-position></span></header>
+    <Network scene={scene} />
+    <div class="choices">
+      {steps.map(([label,nodes,edges,caption])=>
+        <button type="button" data-nodes={nodes} data-edges={edges} data-caption={caption}>{label}</button>)}
+    </div>
+    <figcaption aria-live="polite"></figcaption>
+    <footer>
+      <button type="button" data-prev>← Back</button>
+      <button type="button" data-next>Next →</button>
+    </footer>
+  </figure>
+</template>
+
+<script src="./web-scene.ts"></script>
+<style>
+  :global(web-scene) {display:block;margin:1.8em 0;scroll-margin-top:84px}
+  figure{background:#111b29;border:1px solid #2c4058;border-radius:12px;overflow:hidden;margin:0;font:normal .9rem/1.55 var(--ny-font-prose);color:#e0eef9}
+  figure :global(svg){width:100%;max-width:540px;margin:auto}
+  header,footer,.choices{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;gap:8px;flex-wrap:wrap}
+  header{border-bottom:1px solid #233346}
+  header span{color:#8edcff}
+  .choices{justify-content:center;padding:10px}
+  button{font:inherit;cursor:pointer;color:#b4c9dd;border:1px solid #30465d;border-radius:6px;background:#18273a;padding:7px 11px}
+  button[aria-pressed=true],button:enabled:hover{color:#9ee1ff;background:#203e57;border-color:#5ebaea}
+  button:disabled{opacity:.38;cursor:default}
+  figure figcaption{padding:6px 18px;min-height:4em;color:#c3d4e4;font-style:normal;margin:0}
+  .architecture :global(svg){max-width:clamp(330px,55vh,495px)}
+  .architecture :global(svg text){font-size:23px}
+  footer{padding-top:6px}
+  @media(max-width:520px){button{padding:6px 9px;font-size:.82rem}figure :global(svg text){font-size:22px}}
+</style>

@@ -1,0 +1,71 @@
+---
+const {scene} = Astro.props;
+type Node = [string,number,number,string];
+type MapSpec = {nodes: Node[], edges: number[][], height:number};
+const maps: Record<string,MapSpec> = {
+  cover: {height:260,nodes:[['',102,140,'screen'],['',300,59,'rack'],['',498,140,'db'],['',300,212,'chip']], edges:[[0,1],[1,2],[0,3],[3,2],[1,3]]},
+  architecture: {height:584,nodes:[
+    ['Browser',95,64,'screen'],['Edge / CDN',300,64,'rack'],['Proxy',505,64,'rack'],
+    ['News feed',95,207,'file'],['App',300,207,'chip'],['Database',505,207,'db'],
+    ['File store',95,346,'file'],['Queue',245,346,'stack'],['Worker',510,346,'chip'],['Index',398,498,'db']
+  ],edges:[[0,1],[1,2],[0,3],[2,4],[4,5],[4,6],[4,7],[7,8],[8,9],[4,9]]},
+  backend: {height:465,nodes:[
+    ['Router',104,67,'rack'],['Middleware',300,67,'stack'],['Handler',496,67,'file'],
+    ['Service',396,216,'chip'],['Repository',196,216,'db'],['Response',104,380,'file'],['Other service',496,380,'rack']
+  ],edges:[[0,1],[1,2],[2,3],[3,4],[3,6],[4,5],[5,2]]},
+  request: {height:465,nodes:[
+    ['Browser',104,67,'screen'],['Edge',300,67,'rack'],['Proxy',496,67,'rack'],
+    ['App',496,216,'chip'],['Database',300,216,'db'],['Response',300,380,'file'],['Page',104,216,'screen']
+  ],edges:[[0,1],[1,2],[2,3],[3,4],[3,5],[0,6]]},
+  cache: {height:315,nodes:[
+    ['Browser',104,67,'screen'],['Edge',300,67,'rack'],['Proxy',496,67,'rack'],['App',496,216,'chip'],['Database',300,216,'db'],['Cached HTML',104,216,'file']
+  ],edges:[[0,1],[1,2],[2,3],[3,4],[1,5]]}
+};
+const {nodes,edges,height}=maps[scene];
+const id = 'web-'+scene;
+---
+<svg viewBox={`0 0 600 ${height}`} aria-hidden="true">
+  <defs>
+    <pattern id={id} width="48" height="24" patternUnits="userSpaceOnUse"><path d="M0 12 24 0 48 12 24 24Z" fill="none" stroke="#7eb7dd" stroke-opacity=".105"/></pattern>
+    <g id={id+'-slab'} stroke="#8ec3e4" stroke-width="1.2" stroke-linejoin="round">
+      <path d="M-43 0 0 22 43 0V10L0 32-43 10Z" fill="#294969"/>
+      <path d="M0 22V32L43 10V0Z" fill="#172e4d"/>
+      <path d="M-43 0 0-22 43 0 0 22Z" fill="#467499"/>
+      <path d="M-34 10l3 1.5m3 1.5 3 1.5" stroke="#81f7df" stroke-width="3"/>
+    </g>
+  </defs>
+  <rect width="600" height={height} fill={`url(#${id})`}/>
+  {edges.map(([a,b],i)=> <path data-edge={i} d={`M${nodes[a][1]} ${nodes[a][2]} L${nodes[b][1]} ${nodes[b][2]}`} stroke="#73d7ff" stroke-width="2.5" fill="none"/>)}
+  {nodes.map(([label,x,y,kind],i)=>
+    <g data-node={i} transform={`translate(${x} ${y})`}>
+      <ellipse cy="28" rx="43" ry="13" fill="#050e19" opacity=".65"/>
+      <use href={'#'+id+'-slab'} y="4"/>
+      {(kind==='rack'||kind==='stack') && <>
+        <use href={'#'+id+'-slab'} y="-10"/>
+        <use href={'#'+id+'-slab'} y="-24"/>
+        <path d="M-19-25l20 10m-12-14 20 10m-12-14 20 10" stroke="#a2dbff" stroke-width="3"/>
+      </>}
+      {kind==='db' && [0,-14,-28].map(offset=><g transform={`translate(0 ${offset})`} stroke="#c2bafe">
+        <path d="M-27-4v13a27 12 0 0 0 54 0V-4" fill="#655eaa"/>
+        <ellipse cy="-4" rx="27" ry="12" fill="#9997dc"/>
+      </g>)}
+      {(kind==='screen'||kind==='file') && <g transform={kind==='screen'?'matrix(1 .45 0 1 0 -22)':'matrix(1 -.42 0 1 0 -22)'}>
+        <rect x="-30" y="-24" width="60" height="44" rx="4" stroke="#bcecff" stroke-width="3" fill="#15354e"/>
+        <path d="M-21-13H21M-21-4H6M-21 5H14" stroke={kind==='screen'?'#77dbff':'#8febce'} stroke-width="4"/>
+      </g>}
+      {kind==='chip' && <g stroke="#93e8ea" stroke-width="2">
+        <path d="M-30-7 0 9 30-7V3L0 18-30 3Z" fill="#19506b"/>
+        <path d="M-30-7 0-23 30-7 0 9Z" fill="#28899e"/>
+        <path d="M-14-7 0-14 14-7 0 0Z" fill="#a7f3ea"/>
+      </g>}
+      {label && <text y="60" text-anchor="middle" fill="#e7f3ff" font-size="20" font-weight="600" stroke="#111b29" stroke-width="6" paint-order="stroke">{label}</text>}
+    </g>)}
+</svg>
+<style>
+  svg {display:block;width:100%;font-family:monospace}
+  [data-edge],[data-node]{transition:opacity .3s}
+  [data-edge]{stroke-dasharray:7 6;animation:flow 2s linear infinite}
+  [data-edge].dim,[data-node].dim {opacity:.22;animation:none}
+  @keyframes flow{to{stroke-dashoffset:-39}}
+  @media(prefers-reduced-motion:reduce){[data-edge]{animation:none}}
+</style>
