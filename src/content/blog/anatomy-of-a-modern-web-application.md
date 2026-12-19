@@ -2,6 +2,7 @@
 title: "Anatomy of a Modern Web Application"
 date: "2026-12-20"
 series: web-internals
+scene: architecture
 order: 1
 description: "What fits inside the box we label “server”? I take apart my own blog and sketch what changes as the architecture grows."
 tags: [Architecture, CDN, Caching]
@@ -105,6 +106,7 @@ In this design, the worker has no public URL. You won't see a request from your 
 
 Here's my revised sketch. I've grouped the pieces by what they do. The lines show connections, not a sequence of requests.
 
+<web-scene id="interactive" data-scene="architecture">
 
 ```text
 Browser ── Edge / CDN ── Reverse proxy ── App
@@ -118,6 +120,7 @@ Browser ── Edge / CDN ── Reverse proxy ── App
                                            Search index
 ```
 
+</web-scene>
 
 The app reads from the same search index that the worker updates. The worker also needs a way to get the published content, either in the job itself or from a source it can read.
 
