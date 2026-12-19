@@ -2,6 +2,7 @@
 title: "Inside the Backend"
 date: "2026-12-20"
 series: web-internals
+scene: backend
 order: 2
 description: "A draft disappears from the homepage. Can you still read it? I follow the publishing rule through the backend."
 tags: [Backend, Authorization, SQL]
@@ -78,6 +79,7 @@ Take `/posts/web-internals`. Which piece of code knows that the last part is the
 
 Here's how I'd split those jobs in a small application.
 
+<web-scene id="interactive" data-scene="backend">
 
 ```text
 GET /posts/:slug
@@ -89,6 +91,7 @@ GET /posts/:slug
        └─ Repository     How do I fetch that article?
 ```
 
+</web-scene>
 
 These names vary across frameworks. A handler might be a method on a controller. A small app might do the last three jobs in one function. I care about being able to point to the rule even if the whole thing fits in one file.
 
