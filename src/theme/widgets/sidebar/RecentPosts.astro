@@ -3,7 +3,7 @@ import { getPosts } from '../../assets/utils/posts';
 import Badge from '../../layouts/components/Badge.astro';
 import Widget from './Widget.astro';
 
-const posts = await getPosts();
+const posts = [...await getPosts(), ...await getPosts('blog')];
 
 // Sort by publishDate descending and take the first 3 posts
 const recentPosts = [...posts]
@@ -15,11 +15,11 @@ const recentPosts = [...posts]
   .slice(0, 3);
 ---
 
-<Widget title="Recent Posts" moreHref="/ctf">
+<Widget title="Recent Posts" moreHref={recentPosts[0]?.collection === 'blog' ? '/blog' : '/ctf'}>
   <div class="post-list">
     {
       recentPosts.map((post) => (
-        <a href={`/ctf/${post.id}`} class="post-item">
+        <a href={post.href} class="post-item">
           <span class="post-title">
             {post.data.draft && <Badge variant="draft">Draft</Badge>}
             {post.data.title}

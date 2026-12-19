@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SeriesIntro from '../../layouts/SeriesIntro.astro';
+import SeriesIndex from '../../layouts/SeriesIndex.astro';
+const breadcrumbs = [{text:'Home', href:'/'},{text:'Blog',href:'/blog'},{text:'Web Internals',href:'/blog/web-internals'}];
+---
+<BaseLayout title="Web Internals" activePage="blog" description="Beyond the Browser. My notes on how web applications work." breadcrumbs={breadcrumbs}>
+  <SeriesIntro overview />
+  <blockquote class="intro">
+    <p>“When I see a greyed-out button, I wonder if the server would say no too.</p>
+    <p>That’s how I like to think about web security. In this series, we’ll follow the code from browser to backend, see where the application enforces its rules, and learn how gaps between those layers become vulnerabilities.”</p>
+  </blockquote>
+  <SeriesIndex />
+  <details>
+    <summary>Coming up in Web Internals</summary>
+    <ol start="2" type="I"><li>The Communication</li><li>The Execution</li><li>The Infrastructure</li></ol>
+  </details>
+</BaseLayout>
+<style>
+  blockquote.intro { margin:24px 0; font-style:italic; border-left:3px solid var(--ny-color-primary); }
+  blockquote.intro p { margin:0; font-style:inherit; }
+  blockquote.intro p + p { margin-top:.65em; }
+  details {color:var(--ny-color-text-muted);font-size:.92rem;margin-top:28px} summary {cursor:pointer}
+</style>

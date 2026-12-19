@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getPosts } from '../../theme/assets/utils/posts';
+import { getPosts, webInternals } from '../../theme/assets/utils/posts';
+import WebScene from '../../layouts/WebScene.astro';
 import { formatReadingTime } from '../../theme/assets/utils/reading-time';
 
 export async function getStaticPaths() {
@@ -12,24 +13,42 @@ export async function getStaticPaths() {
 }
 
 const { post } = Astro.props;
+const series = post.data.series === 'web-internals' ? await webInternals() : [];
+const index = series.findIndex(item => item.slug === post.slug);
+const overview = { text: 'Web Internals', href: '/blog/web-internals' };
 const { Content, headings, remarkPluginFrontmatter } = await post.render();
 const readingTime = formatReadingTime(remarkPluginFrontmatter.readingTimeMinutes);
 const breadcrumbs = [
   { text: 'Home', href: '/' },
   { text: 'Blog', href: '/blog' },
+  ...(series.length ? [overview] : []),
   { text: post.data.title, href: post.href },
 ];
 ---
 
 <BaseLayout title={post.data.title} description={post.data.description} activePage="blog" isPost headings={headings} breadcrumbs={breadcrumbs}>
   <article>
+    {series.length > 0 && <div class="part">Part I · The Architecture &nbsp; / &nbsp; {String(index+1).padStart(2,'0')} of {series.length}</div>}
     <h1>{post.data.title}</h1>
-    <p class="post-meta">Published: {post.data.publishDate} &nbsp;·&nbsp; Reading Time: {readingTime}</p>
+    <p class="post-meta">Published: {post.data.publishDate} &nbsp;·&nbsp; Reading Time: {readingTime}
+      {post.data.scene && <a href="#interactive" class="jump">Explore diagram ↓</a>}
+    </p>
     <Content />
+    {series.length > 0 && <>
+      {post.data.scene && <WebScene scene={post.data.scene} />}
+      {post.data.scene === 'request' && <WebScene scene="cache" />}
+      <nav class="series-nav" aria-label="Series navigation">
+        <a href={series[index-1]?.href ?? overview.href}>← {series[index-1]?.data.title ?? 'Series overview'}</a>
+        <a href={series[index+1]?.href ?? overview.href}>{series[index+1]?.data.title ?? 'Series overview'} →</a>
+      </nav>
+    </>}
   </article>
 </BaseLayout>
 
 <style>
+  .post-meta .jump {display:inline-block;margin-left:1em;color:var(--ny-color-primary)}
+  .part { color: var(--ny-color-primary); font-size: .83rem; margin-bottom: 10px; }
+  .series-nav { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; border-top: 1px solid var(--ny-color-border); margin-top: 32px; padding: 22px 0; font-size: .93rem; }
   :global(.prose) .post-meta {
     color: var(--ny-color-text-subtle);
     font-size: var(--ny-font-size-meta);

@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostList from '../theme/layouts/widgets/post-list/PostList.astro';
 import { getPosts } from '../theme/assets/utils/posts';
+import SeriesIntro from '../layouts/SeriesIntro.astro';
 
 const posts = (await getPosts('blog')).sort(
   (a, b) => Date.parse(b.data.publishDate) - Date.parse(a.data.publishDate),
@@ -10,5 +11,7 @@ const posts = (await getPosts('blog')).sort(
 
 <BaseLayout title="Blog" activePage="blog" description="Notes from security labs, research, and things I’m learning.">
   <h1>Blog</h1>
+  {posts.some(post => post.data.series === 'web-internals') && <SeriesIntro />}
+  {posts.length > 0 && <h2>Latest articles</h2>}
   {posts.length > 0 ? <PostList posts={posts} /> : <p>No blog posts yet.</p>}
 </BaseLayout>

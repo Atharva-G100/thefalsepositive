@@ -1,0 +1,46 @@
+---
+import { webInternals } from '../theme/assets/utils/posts';
+const posts = await webInternals();
+---
+  <section class="index" aria-labelledby="series-index">
+    <h2 id="series-index">Series index</h2>
+    <div class="part">
+      <h3><span>Part I</span> The Architecture</h3>
+      <small>{posts.length} articles</small>
+    </div>
+    <ol class="articles" role="list">
+      {posts.map(post => <li>
+        <a class="chapter" href={post.href}>
+          <span class="number">{String(post.data.order).padStart(2,'0')}</span>
+          <div><strong>{post.data.title}</strong><div class="description">{post.data.description}</div></div>
+          <span aria-hidden="true">→</span>
+        </a>
+      </li>)}
+    </ol>
+  </section>
+<style>
+  .index h2 {
+    display:flex; align-items:center; gap:16px; margin:36px 0 24px;
+    padding:0; border:0; font-size:.76rem; letter-spacing:.13em;
+    text-transform:uppercase; color:var(--ny-color-text-muted);
+  }
+  .index h2::after {content:""; flex:1; height:1px; background:#374556}
+  .part {display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap}
+  .part h3 {display:flex; align-items:center; gap:14px; margin:0; font-size:1.32rem}
+  .part h3 span {font-size:.86rem; color:var(--ny-color-primary); border-right:1px solid #435469; padding-right:14px; white-space:nowrap}
+  .part small {font-size:.82rem; color:var(--ny-color-text-muted)}
+  .index .articles {margin:12px 0 0; padding:0; list-style:none}
+  .articles li {margin:0; padding:0; list-style:none}
+  .articles li::before {content:none}
+  .articles .chapter {display:grid; grid-template-columns:auto 1fr auto; gap:20px; padding:20px 0; text-decoration:none; border-bottom:1px solid var(--ny-color-border)}
+  .number {font-variant-numeric:tabular-nums; border-left:2px solid #344c60; padding-left:12px; align-self:start}
+  .chapter span, .chapter:is(:hover,:focus-visible) strong {color:var(--ny-color-primary)}
+  .chapter:is(:hover,:focus-visible) .number {border-color:var(--ny-color-primary)}
+  .description {color:var(--ny-color-text-muted);font-size:.92rem;margin-top:6px}
+  @media(max-width:520px){
+    .part h3 {font-size:1.1rem;gap:10px}
+    .part h3 span {padding-right:10px}
+    .articles .chapter {gap:10px}
+    .number {padding-left:6px}
+  }
+</style>

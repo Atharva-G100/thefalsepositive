@@ -1,0 +1,28 @@
+---
+import Network from './WebNetwork.astro';
+const { overview = false } = Astro.props;
+const Wrapper = overview ? 'div' : 'a';
+const Title = overview ? 'h1' : 'strong';
+---
+<Wrapper class="intro" href={overview ? undefined : '/blog/web-internals'}>
+  <div>
+    <span>{overview ? 'Series' : 'Explore series →'}</span>
+    <Title>Web Internals</Title>
+    <div>Beyond the Browser</div>
+  </div>
+  <Network scene="cover" />
+</Wrapper>
+<style>
+  .intro {
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    padding:clamp(18px,4vw,38px); overflow:hidden; border-radius:12px;
+    background:radial-gradient(ellipse at 80% 40%,#1c3650,transparent 62%),#101a28;
+    border:1px solid #293d54; color:#b8cce0; text-decoration:none;
+    line-height:1.5; font-size:.95rem;
+  }
+  .intro span { color:#75cdfb; font-size:.82rem; }
+  .intro h1,.intro strong {display:block;color:#edf6ff;font-size:clamp(1.6rem,3vw,2rem);margin:6px 0;line-height:1.3}
+  .intro :global(svg) {width:46%; max-width:330px}
+  a.intro:hover {border-color:#619ecb}
+  @media(max-width:540px){.intro{flex-direction:column-reverse;align-items:start}.intro :global(svg){align-self:center;width:85%}}
+</style>
